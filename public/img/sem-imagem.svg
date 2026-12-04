@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Imagem indisponível">
+  <rect width="800" height="600" fill="#eef0ee"/>
+  <g fill="none" stroke="#c3c9c4" stroke-width="10" stroke-linecap="round">
+    <path d="M330 300h140"/>
+    <path d="M400 230v140"/>
+  </g>
+  <text x="400" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#9aa3ac" text-anchor="middle">Sem imagem</text>
+</svg>

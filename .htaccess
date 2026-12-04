@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Em alojamento partilhado (InfinityFree) o document root é sempre a raiz
+    # do projeto, por isso todos os pedidos passam a ser servidos por public/.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Bloqueia o acesso direto a ficheiros sensíveis, caso o rewrite falhe.
+<FilesMatch "^\.env|^composer\.(json|lock)$|^package(-lock)?\.json$">
+    Require all denied
+</FilesMatch>
