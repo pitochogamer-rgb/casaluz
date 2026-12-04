@@ -1,58 +1,139 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CasaLuz — Loja Online de Iluminação
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Projeto desenvolvido para a unidade curricular **Aplicações Centradas em Redes** (ESTG, 2026/2027).
 
-## About Laravel
+Loja online em **Laravel 13 + MySQL**, com catálogo por categorias, carrinho, checkout,
+histórico de compras do cliente e área de administração com CRUD de produtos e categorias.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Funcionalidades
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Área pública (sem login)**
+- Página inicial com categorias em destaque e produtos em destaque aleatórios
+- Catálogo com pesquisa por nome/descrição e ordenação por preço (ascendente/descendente)
+- Página de detalhe de cada produto, com produtos relacionados
+- Listagem de categorias e respetivos produtos
+- Carrinho de compras (sessão)
+- Página de contactos com formulário e envio de email
+- Layout comum, responsivo, com paginação
 
-## Learning Laravel
+**Área autenticada (cliente)**
+- Registo e login (Laravel Breeze)
+- Checkout com morada e telefone, gerando encomenda e respetivas linhas
+- Histórico de encomendas e detalhe de cada encomenda
+- Gestão de perfil
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Área de administração (admin)**
+- Painel com indicadores (produtos, categorias, encomendas, receita)
+- CRUD completo de produtos (com validação e upload/URL de imagem)
+- CRUD completo de categorias
+- O administrador não pode efetuar compras
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Stack
 
-## Agentic Development
+| Camada | Tecnologia |
+|---|---|
+| Linguagem | PHP 8.3+ |
+| Framework | Laravel 13 |
+| Base de dados | MySQL 8.4 |
+| Autenticação | Laravel Breeze (Blade) |
+| Frontend | Blade + CSS próprio (`public/css/loja.css`) |
+| Servidor local | Laragon (Apache + PHP + MySQL) |
+| Produção | Docker (PHP 8.4 + Apache) no Render |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## Instalação local (Laragon)
+
+1. Colocar o projeto em `C:\laragon\www\casaluz`.
+2. Criar a base de dados `casaluz` no MySQL (ou pelo phpMyAdmin).
+3. Copiar o ambiente e configurar as credenciais:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+4. Instalar dependências e preparar a base de dados:
 
-## Contributing
+```bash
+composer install
+php artisan migrate:fresh --seed
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. Abrir `http://casaluz.test` (Laragon) ou `php artisan serve`.
 
-## Code of Conduct
+### Contas de demonstração
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Perfil | Email | Palavra-passe |
+|---|---|---|
+| Administrador | `admin@casaluz.pt` | `password` |
+| Cliente | `cliente@casaluz.pt` | `password` |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Base de dados
 
-## License
+| Tabela | Descrição |
+|---|---|
+| `users` | Contas de cliente e administrador (`is_admin`) |
+| `categorias` | Categorias do catálogo |
+| `produtos` | Produtos, com preço, stock, características e imagem |
+| `encomendas` | Encomendas por cliente (total, morada, estado) |
+| `encomenda_itens` | Linhas de cada encomenda |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Relações principais:
+
+- `categorias` **1:N** `produtos`
+- `users` **1:N** `encomendas` **1:N** `encomenda_itens`
+- `produtos` **1:N** `encomenda_itens`
+
+---
+
+## Deploy (Render)
+
+O repositório inclui `Dockerfile`, `docker/entrypoint.sh` e `render.yaml`.
+O arranque do contentor executa `migrate --force` e `db:seed --force`, pelo que a
+base de dados fica criada e populada automaticamente.
+
+Variáveis de ambiente necessárias no Render:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=<gerada automaticamente>
+DB_CONNECTION=mysql
+DB_HOST=...
+DB_PORT=3306
+DB_DATABASE=...
+DB_USERNAME=...
+DB_PASSWORD=...
+```
+
+O `APP_URL` é preenchido automaticamente a partir de `RENDER_EXTERNAL_URL`.
+
+---
+
+## Estrutura do projeto
+
+```
+app/
+  Http/Controllers/        Controladores públicos, de cliente e de admin
+  Http/Requests/           Validação (Form Requests)
+  Models/                  Categoria, Produto, Encomenda, EncomendaItem, User
+database/
+  migrations/              Esquema da base de dados
+  seeders/                 Dados iniciais (categorias, produtos, contas)
+resources/views/
+  layouts/                 Layout público, de cliente e de admin
+  home.blade.php           Página inicial
+  produtos/                Catálogo e detalhe
+  carrinho/, checkout/     Carrinho e finalização de compra
+  encomendas/              Histórico do cliente
+  admin/                   CRUD de produtos e categorias
+routes/web.php             Rotas públicas, autenticadas e de administração
+public/css/loja.css        Estilo da loja
+```
